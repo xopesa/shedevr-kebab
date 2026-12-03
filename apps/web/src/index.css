@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/*
+ * Цвета берутся из темы Telegram (telegram-web-app.js выставляет --tg-theme-* на :root).
+ * В браузере срабатывают fallback-значения; тёмная тема браузера — через prefers-color-scheme.
+ */
+:root {
+  --app-bg: var(--tg-theme-bg-color, #ffffff);
+  --app-text: var(--tg-theme-text-color, #111827);
+  --app-hint: var(--tg-theme-hint-color, #6b7280);
+  --app-secondary-bg: var(--tg-theme-secondary-bg-color, #f3f4f6);
+  --app-button: var(--tg-theme-button-color, #e11d48);
+  --app-button-text: var(--tg-theme-button-text-color, #ffffff);
+  --app-link: var(--tg-theme-link-color, #e11d48);
+  --app-destructive: var(--tg-theme-destructive-text-color, #dc2626);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: var(--tg-theme-bg-color, #111827);
+    --app-text: var(--tg-theme-text-color, #f9fafb);
+    --app-hint: var(--tg-theme-hint-color, #9ca3af);
+    --app-secondary-bg: var(--tg-theme-secondary-bg-color, #1f2937);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--app-bg);
+  --color-fg: var(--app-text);
+  --color-hint: var(--app-hint);
+  --color-surface: var(--app-secondary-bg);
+  --color-primary: var(--app-button);
+  --color-primary-fg: var(--app-button-text);
+  --color-link: var(--app-link);
+  --color-danger: var(--app-destructive);
+}
+
+html,
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  -webkit-tap-highlight-color: transparent;
+}

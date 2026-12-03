@@ -1,0 +1,49 @@
+# Shedevr Kebab — API + Telegram-бот (Cloudflare Worker, Free-тариф)
+# Фронтенд (apps/web) деплоится отдельно на Cloudflare Pages: https://shedevr-web.pages.dev
+#
+# Один конфиг на прод. Локально `wrangler dev` использует локальную копию D1/R2 (.wrangler/),
+# а значения из .dev.vars переопределяют [vars] ниже (WEB_APP_URL, CORS_ORIGINS → localhost).
+
+name = "shedevr-api"                 # → https://shedevr-api.<account-subdomain>.workers.dev
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+APP_ENV = "production"
+DEFAULT_LOCALE = "uz"
+TIMEZONE = "Asia/Tashkent"
+# URL фронта: ссылка Mini App в боте, ссылки «Открыть заказ» в уведомлениях
+WEB_APP_URL = "https://shedevr-web.pages.dev"
+# Разрешённые Origin через запятую. `*.` разрешает поддомены — превью-деплои Pages
+# имеют вид https://<hash>.shedevr-web.pages.dev
+CORS_ORIGINS = "https://shedevr-web.pages.dev,https://*.shedevr-web.pages.dev"
+BOT_USERNAME = "shedevrkebab_bot"
+# Срок жизни сессии (JWT), секунды — 30 дней
+SESSION_TTL_SEC = "2592000"
+
+# ── D1 ──────────────────────────────────────────────────────────────────────
+[[d1_databases]]
+binding = "DB"
+database_name = "shedevr-db"
+database_id = "2dac1158-9cf7-4835-bfd2-f7b16ad9bfd9"
+migrations_dir = "migrations"
+
+# ── R2: фото блюд и категорий (отдаются через Worker: GET /media/<key>) ─────
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "shedevr-media"
+
+# ── Cron (Free: до 5 триггеров): раз в сутки чистим telegram_updates ────────
+[triggers]
+crons = ["0 22 * * *"]  # 03:00 по Ташкенту
+
+# ── Секреты: `npx wrangler secret put <NAME>`, локально — apps/api/.dev.vars ─
+#   BOT_TOKEN           — токен бота (@BotFather); им же проверяются initData и Login Widget
+#   BOT_WEBHOOK_SECRET  — X-Telegram-Bot-Api-Secret-Token для вебхука
+#   JWT_SECRET          — подпись сессий, ≥ 32 случайных символа
+#   OWNER_TELEGRAM_ID   — Telegram ID владельца: при входе автоматически получает роль owner

@@ -1,0 +1,11 @@
+# Скопировать в .dev.vars (он в .gitignore) — используется `wrangler dev`.
+# Секреты
+BOT_TOKEN=
+BOT_WEBHOOK_SECRET=
+JWT_SECRET=change-me-to-a-long-random-string-32chars-min
+OWNER_TELEGRAM_ID=
+
+# Переопределение [vars] для локальной разработки
+APP_ENV=development
+WEB_APP_URL=http://localhost:5173
+CORS_ORIGINS=http://localhost:5173
