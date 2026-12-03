@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { formatSom, formatUzPhone, type MenuItemDto } from '@shedevr/shared';
-import { ClockIcon, PhoneIcon, PinIcon, BagIcon, TruckIcon } from '../components/icons';
+import { BagIcon, CartIcon, ClockIcon, PhoneIcon, PinIcon, TruckIcon } from '../components/icons';
 import { ProductCard } from '../components/menu/ProductCard';
 import { ProductSheet } from '../components/menu/ProductSheet';
-import { Card } from '../components/ui';
+import { Card, ItemImage } from '../components/ui';
 import { LogoImage } from '../components/layout/SiteHeader';
 import { useI18n } from '../i18n';
 import { hoursLabel, telHref } from '../lib/store-info';
@@ -25,12 +25,26 @@ export function HomePage() {
   return (
     <div>
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-orange-500 to-amber-400 text-white">
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-orange-700/20" />
+      <section className="relative overflow-hidden bg-orange-600 text-white">
+        {/* Фото шаурмы: на мобильном — кроп с шаурмой внизу, на десктопе — на всю ширину, шаурма справа */}
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/brand/hero-900.webp 900w, /brand/hero-1600.webp 1600w" sizes="100vw" />
+          <img
+            src="/brand/hero-mobile-800.webp"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-x-0 bottom-0 h-[58%] w-full object-cover object-center md:inset-0 md:h-full md:object-right"
+          />
+        </picture>
+        {/* Мобильный: сверху сплошной оранжевый под текст, плавно переходит в фото.
+            Десктоп: затемнение слева, шаурма справа открыта. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-b from-orange-600 from-40% via-orange-600/40 via-55% to-transparent to-70% md:bg-gradient-to-r md:from-orange-700/85 md:from-0% md:via-orange-600/35 md:via-45% md:to-transparent md:to-70%"
+        />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
-          <div className="space-y-5">
+        <div className="relative mx-auto max-w-6xl px-4 pt-8 pb-[82vw] sm:pb-[60vw] md:py-24 lg:py-28">
+          <div className="max-w-xl space-y-5 [text-shadow:0_2px_14px_rgba(124,45,18,0.35)]">
             {store && (
               <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur">
                 <span className={`size-2 rounded-full ${store.isOpen ? 'bg-lime-300' : 'bg-white/60'}`} />
@@ -60,15 +74,6 @@ export function HomePage() {
                 </a>
               )}
             </div>
-          </div>
-
-          <div className="relative hidden aspect-square place-items-center md:grid" aria-hidden>
-            <div className="absolute inset-6 rounded-full bg-white/15" />
-            <div className="absolute inset-16 rounded-full bg-white/15" />
-            <span className="relative text-[9rem] drop-shadow-2xl">🌯</span>
-            <span className="absolute top-8 right-10 rotate-12 text-6xl drop-shadow-xl">🍔</span>
-            <span className="absolute bottom-10 left-6 -rotate-12 text-6xl drop-shadow-xl">🍕</span>
-            <span className="absolute right-4 bottom-20 text-5xl drop-shadow-xl">🥤</span>
           </div>
         </div>
       </section>
@@ -100,17 +105,23 @@ export function HomePage() {
       {categories.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-12">
           <h2 className="mb-4 text-2xl font-extrabold sm:text-3xl">{t('home.categories')}</h2>
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {categories.map((c) => (
               <Link
                 key={c.id}
                 to={`/menu?c=${c.slug}`}
-                className="group flex flex-col items-center gap-2 rounded-3xl bg-card p-3 text-center shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-primary"
+                className="group relative block aspect-[4/3] overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-line"
               >
-                <span className="grid size-14 place-items-center rounded-2xl bg-soft text-3xl transition group-hover:scale-110">
-                  {c.icon ?? '🍽️'}
+                <ItemImage
+                  src={c.imageUrl}
+                  icon={c.icon}
+                  alt=""
+                  className="absolute inset-0 size-full transition duration-500 group-hover:scale-105"
+                />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-3 text-base leading-tight font-extrabold text-white drop-shadow sm:p-4 sm:text-lg">
+                  {tl(c.name)}
                 </span>
-                <span className="text-xs leading-tight font-bold sm:text-sm">{tl(c.name)}</span>
               </Link>
             ))}
           </div>
@@ -138,14 +149,18 @@ export function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="mb-4 text-2xl font-extrabold sm:text-3xl">{t('home.howTitle')}</h2>
         <ol className="grid gap-3 sm:grid-cols-3">
-          {[
-            ['🛒', t('home.how1'), t('home.how1Text')],
-            ['📞', t('home.how2'), t('home.how2Text')],
-            ['😋', t('home.how3'), t('home.how3Text')],
-          ].map(([emoji, title, text], i) => (
+          {(
+            [
+              [<CartIcon key="c" />, t('home.how1'), t('home.how1Text')],
+              [<PhoneIcon key="p" />, t('home.how2'), t('home.how2Text')],
+              [<TruckIcon key="t" />, t('home.how3'), t('home.how3Text')],
+            ] as const
+          ).map(([icon, title, text], i) => (
             <li key={i}>
               <Card className="flex h-full items-start gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-soft text-2xl">{emoji}</span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-fg shadow-sm shadow-primary/40">
+                  {icon}
+                </span>
                 <div>
                   <div className="text-xs font-bold text-primary">0{i + 1}</div>
                   <div className="font-bold">{title}</div>

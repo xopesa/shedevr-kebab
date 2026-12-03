@@ -15,7 +15,9 @@ import mediaRoutes from './routes/media';
 
 const app = new Hono<AppEnv>();
 
-app.use('*', secureHeaders());
+// CORP: cross-origin — фото из /media показываются на сайте с другого домена (Pages).
+// Доступ к JSON API по-прежнему ограничен CORS.
+app.use('*', secureHeaders({ crossOriginResourcePolicy: 'cross-origin' }));
 app.use('/api/*', corsMiddleware);
 app.use('*', async (c, next) => {
   c.set('db', createDb(c.env.DB));

@@ -6,7 +6,7 @@ import { PlusIcon } from '../icons';
 import { ItemImage, QtyStepper } from '../ui';
 
 const TAGS: Record<string, { key: MessageKey; cls: string }> = {
-  hit: { key: 'menu.tagHit', cls: 'bg-primary text-primary-fg' },
+  hit: { key: 'menu.tagHit', cls: 'bg-white text-orange-600 shadow-sm' },
   new: { key: 'menu.tagNew', cls: 'bg-emerald-500 text-white' },
   spicy: { key: 'menu.tagSpicy', cls: 'bg-red-500 text-white' },
 };

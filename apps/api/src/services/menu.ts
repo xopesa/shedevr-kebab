@@ -99,6 +99,8 @@ export async function loadMenu(db: Db, mediaBase: string): Promise<CategoryDto[]
   ]);
 
   const url = (key: string | null) => (key ? `${mediaBase}/${key}` : null);
+  // Блюдо без своего фото показывает фото категории
+  const categoryImage = new Map(cats.map((c) => [c.id, c.imageKey]));
   const modsByGroup = Map.groupBy(mods, (m) => m.groupId);
   const groupById = new Map(groups.map((g) => [g.id, g]));
   const linksByItem = Map.groupBy(links, (l) => l.menuItemId);
@@ -111,7 +113,7 @@ export async function loadMenu(db: Db, mediaBase: string): Promise<CategoryDto[]
     description: it.description,
     price: it.price,
     oldPrice: it.oldPrice,
-    imageUrl: url(it.imageKey),
+    imageUrl: url(it.imageKey ?? categoryImage.get(it.categoryId) ?? null),
     weightGrams: it.weightGrams,
     tags: it.tags,
     isAvailable: it.isAvailable && (it.stockQty === null || it.stockQty > 0),

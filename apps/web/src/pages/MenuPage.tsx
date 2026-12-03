@@ -90,7 +90,11 @@ export function MenuPage() {
                 active === c.slug ? 'bg-primary text-primary-fg shadow-sm shadow-primary/40' : 'bg-card text-fg ring-1 ring-line'
               }`}
             >
-              {c.icon && <span>{c.icon}</span>}
+              {c.imageUrl ? (
+                <img src={c.imageUrl} alt="" className="-my-1 -ml-2 size-7 rounded-full object-cover" />
+              ) : (
+                c.icon && <span>{c.icon}</span>
+              )}
               {tl(c.name)}
             </a>
           ))}
@@ -101,10 +105,7 @@ export function MenuPage() {
 
       {categories.map((c) => (
         <section key={c.id} id={`cat-${c.slug}`} className="scroll-mt-40 pt-6 md:scroll-mt-32">
-          <h2 className="mb-4 flex items-center gap-2 text-2xl font-extrabold">
-            {c.icon && <span>{c.icon}</span>}
-            {tl(c.name)}
-          </h2>
+          <h2 className="mb-4 text-2xl font-extrabold">{tl(c.name)}</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {c.items.map((item) => (
               <ProductCard key={item.id} item={item} icon={c.icon} onOpen={open} />
