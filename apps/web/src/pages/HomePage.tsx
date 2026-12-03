@@ -5,6 +5,7 @@ import { ClockIcon, PhoneIcon, PinIcon, BagIcon, TruckIcon } from '../components
 import { ProductCard } from '../components/menu/ProductCard';
 import { ProductSheet } from '../components/menu/ProductSheet';
 import { Card } from '../components/ui';
+import { LogoImage } from '../components/layout/SiteHeader';
 import { useI18n } from '../i18n';
 import { hoursLabel, telHref } from '../lib/store-info';
 import { useMenu } from '../store/menu';
@@ -37,7 +38,8 @@ export function HomePage() {
                 {hours && ` · ${hours.text}`}
               </span>
             )}
-            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl">
+            <LogoImage className="h-24 drop-shadow-[0_8px_24px_rgba(124,45,18,0.35)] sm:h-32 lg:h-40" />
+            <h1 className="text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
               {t('home.heroTitle')}
             </h1>
             <p className="max-w-lg text-lg text-white/90">{t('home.heroText')}</p>

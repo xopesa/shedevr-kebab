@@ -8,17 +8,28 @@ import { useCart } from '../../store/cart';
 import { useMenu } from '../../store/menu';
 import { CartIcon, PhoneIcon, UserIcon } from '../icons';
 
-export function Logo() {
+/** Логотип (WebP с прозрачным фоном, пропорции ≈ 2.79 : 1). */
+export function LogoImage({ className = 'h-11' }: { className?: string }) {
   const { t } = useI18n();
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <span className="grid size-10 place-items-center rounded-2xl bg-primary text-xl shadow-sm shadow-primary/40">
-        🔥
-      </span>
-      <span className="text-lg leading-none font-extrabold tracking-tight">
-        {t('common.appName').split(' ')[0]}
-        <span className="text-primary"> {t('common.appName').split(' ').slice(1).join(' ')}</span>
-      </span>
+    <img
+      src="/brand/logo-360.webp"
+      srcSet="/brand/logo-360.webp 360w, /brand/logo-720.webp 720w, /brand/logo-1200.webp 1200w"
+      sizes="(min-width: 768px) 360px, 240px"
+      alt={t('common.appName')}
+      width={1988}
+      height={713}
+      decoding="async"
+      className={`w-auto select-none ${className}`}
+      draggable={false}
+    />
+  );
+}
+
+export function Logo({ className }: { className?: string }) {
+  return (
+    <Link to="/" className="flex shrink-0 items-center" aria-label="Shedevr Kebab">
+      <LogoImage className={className ?? 'h-10 sm:h-12'} />
     </Link>
   );
 }
