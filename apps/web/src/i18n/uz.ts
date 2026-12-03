@@ -1,4 +1,4 @@
-/** Базовый словарь (узбекский, латиница). Его форма — эталон: ru.ts обязан повторять все ключи. */
+/** Словарь интерфейса (узбекский, латиница). */
 export const uz = {
   common: {
     appName: 'Shedevr Kebab',
@@ -8,7 +8,6 @@ export const uz = {
     cancel: 'Bekor qilish',
     back: 'Orqaga',
     close: 'Yopish',
-    language: 'Til',
     pcs: 'dona',
     gram: 'g',
     min: 'daq',

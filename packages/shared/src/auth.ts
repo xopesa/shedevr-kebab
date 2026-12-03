@@ -10,7 +10,6 @@ export interface AuthUser {
   photoUrl: string | null;
   phone: string | null;
   phoneVerified: boolean;
-  locale: Locale;
   /** null — обычный клиент. */
   staff: { id: number; role: StaffRole; locationId: number | null; displayName: string } | null;
 }

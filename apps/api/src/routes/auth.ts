@@ -10,7 +10,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { LOCALES, normalizeUzPhone, type AuthResponse } from '@shedevr/shared';
+import { normalizeUzPhone, type AuthResponse } from '@shedevr/shared';
 import { issueSession } from '../auth/jwt';
 import { getActiveStaff, linkStaff, toAuthUser, upsertTelegramUser } from '../auth/service';
 import {
@@ -100,23 +100,6 @@ auth.get('/me', requireAuth, async (c) => {
   const staff = await getActiveStaff(db, telegramId);
   return c.json(toAuthUser(user, staff));
 });
-
-auth.patch(
-  '/me',
-  requireAuth,
-  validate('json', z.object({ locale: z.enum(LOCALES) })),
-  async (c) => {
-    const { userId, telegramId } = getAuth(c);
-    const db = c.get('db');
-    const [user] = await db
-      .update(users)
-      .set({ locale: c.req.valid('json').locale, updatedAt: new Date() })
-      .where(eq(users.id, userId))
-      .returning();
-    if (!user) throw notFound();
-    return c.json(toAuthUser(user, await getActiveStaff(db, telegramId)));
-  },
-);
 
 /**
  * Телефон обязателен для заказа.

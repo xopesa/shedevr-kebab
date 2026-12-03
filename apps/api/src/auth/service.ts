@@ -1,5 +1,5 @@
 import { and, eq, isNull, ne, or } from 'drizzle-orm';
-import type { AuthUser, Locale } from '@shedevr/shared';
+import type { AuthUser } from '@shedevr/shared';
 import type { Db } from '../db/client';
 import { staffMembers, users } from '../db/schema';
 import type { Env } from '../env';
@@ -9,18 +9,13 @@ import type { TelegramUser } from './telegram';
 type UserRow = typeof users.$inferSelect;
 type StaffRow = typeof staffMembers.$inferSelect;
 
-function localeFromTelegram(code: string | undefined): Locale {
-  return code?.toLowerCase().startsWith('ru') ? 'ru' : 'uz';
-}
-
 function displayNameOf(tg: TelegramUser): string {
   return [tg.first_name, tg.last_name].filter(Boolean).join(' ') || tg.username || String(tg.id);
 }
 
 /**
  * Создаёт/обновляет пользователя по Telegram ID.
- * Профильные поля обновляются при каждом входе; locale — только при создании
- * (дальше пользователь меняет язык сам).
+ * Профильные поля обновляются при каждом входе.
  */
 export async function upsertTelegramUser(
   db: Db,
@@ -40,7 +35,7 @@ export async function upsertTelegramUser(
 
   const [row] = await db
     .insert(users)
-    .values({ telegramId: tg.id, locale: localeFromTelegram(tg.language_code), ...profile })
+    .values({ telegramId: tg.id, ...profile })
     .onConflictDoUpdate({ target: users.telegramId, set: { ...profile, updatedAt: now } })
     .returning();
 
@@ -113,7 +108,6 @@ export function toAuthUser(user: UserRow, staff: StaffRow | null): AuthUser {
     photoUrl: user.photoUrl,
     phone: user.phone,
     phoneVerified: user.phoneVerified,
-    locale: user.locale,
     staff: staff
       ? {
           id: staff.id,

@@ -3,7 +3,7 @@
 -- Идемпотентно: повторный запуск ничего не ломает.
 
 INSERT INTO locations (id, slug, name, address, phone, pickup_eta_minutes, min_order_amount)
-VALUES (1, 'markaz', '{"uz":"Shedevr Kebab","ru":"Shedevr Kebab"}', 'Toshkent sh., ...', '+998900000000', 20, 30000)
+VALUES (1, 'markaz', '{"uz":"Shedevr Kebab"}', 'Toshkent sh., ...', '+998900000000', 20, 30000)
 ON CONFLICT(id) DO NOTHING;
 
 -- График: ежедневно 10:00–02:00 (closes_at < opens_at = работа через полночь)

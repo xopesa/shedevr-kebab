@@ -14,7 +14,7 @@ import type { AppEnv, Env } from '../env';
 import { safeEqual } from '../lib/crypto';
 import { loadStoreInfo } from '../services/menu';
 import { appButton, esc, inlineKeyboard, tg, type TgMessage, type TgUpdate, type TgUser } from './api';
-import { botTexts } from './texts';
+import { t } from './texts';
 
 const route = new Hono<AppEnv>();
 
@@ -55,7 +55,7 @@ async function handleUpdate(env: Env, db: Db, u: TgUpdate) {
     await tg(env.BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: q.id });
     if (q.data === 'contacts' && q.message?.chat.type === 'private') {
       const user = await ensureUser(db, q.from);
-      if (user) await sendContacts(env, db, q.message.chat.id, user.locale);
+      if (user) await sendContacts(env, db, q.message.chat.id);
     }
     return;
   }
@@ -64,11 +64,10 @@ async function handleUpdate(env: Env, db: Db, u: TgUpdate) {
   if (!m?.from || m.from.is_bot || m.chat.type !== 'private') return;
   const user = await ensureUser(db, m.from);
   if (!user) return; // заблокирован в системе
-  const t = botTexts(user.locale);
   const send = (text: string, extra: Record<string, unknown> = {}) =>
     tg(env.BOT_TOKEN, 'sendMessage', { chat_id: m.chat.id, text, parse_mode: 'HTML', ...extra });
 
-  if (m.contact) return handleContact(env, db, m, user.id, user.locale);
+  if (m.contact) return handleContact(env, db, m, user.id);
 
   const cmd = m.text?.trim().split(/[\s@]/)[0]?.toLowerCase();
   switch (cmd) {
@@ -76,10 +75,10 @@ async function handleUpdate(env: Env, db: Db, u: TgUpdate) {
       return send(t.ordersText, { reply_markup: inlineKeyboard([[appButton(t.btnOrders, `${env.WEB_APP_URL}/orders`)]]) });
     case '/contacts':
     case '/help':
-      return sendContacts(env, db, m.chat.id, user.locale);
+      return sendContacts(env, db, m.chat.id);
     default:
       // /start, /menu и любой другой текст — приветствие с кнопкой меню
-      return sendWelcome(env, db, m.chat.id, m.from, user.locale);
+      return sendWelcome(env, db, m.chat.id, m.from);
   }
 }
 
@@ -91,8 +90,7 @@ async function ensureUser(db: Db, from: TgUser) {
   }
 }
 
-async function sendWelcome(env: Env, db: Db, chatId: number, from: TgUser, locale: 'uz' | 'ru') {
-  const t = botTexts(locale);
+async function sendWelcome(env: Env, db: Db, chatId: number, from: TgUser) {
   const store = await loadStoreInfo(db).catch(() => null);
   const caption = t.welcome(esc(from.first_name || from.username || ''), esc(store?.cafeName ?? 'Shedevr Kebab'));
   const reply_markup = inlineKeyboard([
@@ -120,8 +118,7 @@ function hoursText(store: StoreInfoDto): string | null {
   return open.length === 7 && open.every((h) => fmt(h) === fmt(open[0]!)) ? fmt(open[0]!) : open.map(fmt).join(', ');
 }
 
-async function sendContacts(env: Env, db: Db, chatId: number, locale: 'uz' | 'ru') {
-  const t = botTexts(locale);
+async function sendContacts(env: Env, db: Db, chatId: number) {
   const store = await loadStoreInfo(db);
   const phone = store.location.phone ? formatUzPhone(store.location.phone) : null;
   await tg(env.BOT_TOKEN, 'sendMessage', {
@@ -133,8 +130,7 @@ async function sendContacts(env: Env, db: Db, chatId: number, locale: 'uz' | 'ru
 }
 
 /** Контакт, отправленный кнопкой «Поделиться номером» в чате бота. */
-async function handleContact(env: Env, db: Db, m: TgMessage, userId: number, locale: 'uz' | 'ru') {
-  const t = botTexts(locale);
+async function handleContact(env: Env, db: Db, m: TgMessage, userId: number) {
   const own = m.contact!.user_id === m.from!.id;
   const phone = normalizeUzPhone(m.contact!.phone_number);
   if (!own || !phone || !isUzPhone(phone)) {

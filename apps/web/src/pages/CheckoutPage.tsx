@@ -14,7 +14,7 @@ import { PhoneCapture } from '../auth/PhoneCapture';
 import { ArrowLeftIcon, BagIcon, TruckIcon } from '../components/icons';
 import { Button, Card } from '../components/ui';
 import { CardDetails } from '../components/CardDetails';
-import { useI18n } from '../i18n';
+import { DATE_LOCALE, useI18n } from '../i18n';
 import { api, ApiRequestError } from '../lib/api';
 import { haptic } from '../lib/telegram';
 import { useCart } from '../store/cart';
@@ -208,7 +208,7 @@ export function CheckoutPage() {
                   value={changeFrom}
                   onChange={(e) => {
                     const d = e.target.value.replace(/\D/g, '').slice(0, 8);
-                    setChangeFrom(d ? Number(d).toLocaleString('ru-RU') : '');
+                    setChangeFrom(d ? Number(d).toLocaleString(DATE_LOCALE) : '');
                   }}
                 />
               )}

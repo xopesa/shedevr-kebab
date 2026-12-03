@@ -44,37 +44,24 @@ await call('setWebhook', {
   max_connections: 40,
 });
 
-const commands = {
-  uz: [
-    ['start', 'Boshlash'],
-    ['menu', 'Menyu va buyurtma'],
-    ['orders', 'Buyurtmalarim'],
-    ['contacts', 'Manzil va telefon'],
-  ],
-  ru: [
-    ['start', 'Начать'],
-    ['menu', 'Меню и заказ'],
-    ['orders', 'Мои заказы'],
-    ['contacts', 'Адрес и телефон'],
-  ],
-};
-for (const [lang, list] of Object.entries(commands)) {
-  await call('setMyCommands', {
-    commands: list.map(([command, description]) => ({ command, description })),
-    ...(lang === 'uz' ? {} : { language_code: lang }),
-  });
-}
+const commands = [
+  ['start', 'Boshlash'],
+  ['menu', 'Menyu va buyurtma'],
+  ['orders', 'Buyurtmalarim'],
+  ['contacts', 'Manzil va telefon'],
+];
+await call('setMyCommands', { commands: commands.map(([command, description]) => ({ command, description })) });
 
 await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: `${WEB_URL}/menu` } } });
 
 await call('setMyShortDescription', { short_description: 'Lavash, burger, hot-dog, pitsa — yetkazib berish va olib ketish 🍔' });
-await call('setMyShortDescription', { short_description: 'Лаваш, бургеры, хот-доги, пицца — доставка и самовывоз 🍔', language_code: 'ru' });
 await call('setMyDescription', {
   description: "Shedevr Kebab 🔥\nMazali lavash, burger, hot-dog va pitsa.\n«Boshlash» ni bosing va Telegram ichida buyurtma bering.",
 });
-await call('setMyDescription', {
-  description: 'Shedevr Kebab 🔥\nВкусный лаваш, бургеры, хот-доги и пицца.\nНажмите «Начать» и закажите прямо в Telegram.',
-  language_code: 'ru',
-});
+
+// Русские версии команд и описаний больше не используются — удаляем, чтобы всем показывался узбекский
+await call('deleteMyCommands', { language_code: 'ru' });
+await call('setMyDescription', { description: '', language_code: 'ru' });
+await call('setMyShortDescription', { short_description: '', language_code: 'ru' });
 
 console.log(await call('getWebhookInfo'));

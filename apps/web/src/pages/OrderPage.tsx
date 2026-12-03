@@ -6,7 +6,7 @@ import { LoginBox } from '../auth/LoginBox';
 import { CardDetails } from '../components/CardDetails';
 import { CheckIcon } from '../components/icons';
 import { Button, Card, Spinner } from '../components/ui';
-import { useI18n } from '../i18n';
+import { DATE_LOCALE, useI18n } from '../i18n';
 import { api, ApiRequestError } from '../lib/api';
 import { telHref } from '../lib/store-info';
 
@@ -15,7 +15,7 @@ const FINAL: OrderStatus[] = ['completed', 'cancelled'];
 /** /order/:publicId — отслеживание статуса (обновление каждые 10 секунд, пока заказ не завершён). */
 export function OrderPage() {
   const { publicId } = useParams();
-  const { t, tl, te, locale } = useI18n();
+  const { t, tl, te } = useI18n();
   const { status: authStatus } = useAuth();
   const justPlaced = Boolean((useLocation().state as { justPlaced?: boolean } | null)?.justPlaced);
   const [order, setOrder] = useState<OrderDto | null>(null);
@@ -68,7 +68,7 @@ export function OrderPage() {
   const steps: OrderStatus[] = order.type === 'delivery' ? ['new', 'preparing', 'ready', 'delivering', 'completed'] : ['new', 'preparing', 'ready', 'completed'];
   const currentIdx = steps.indexOf(order.status);
   const time = (s: number | null) =>
-    s ? new Date(s * 1000).toLocaleTimeString(locale === 'ru' ? 'ru-RU' : 'uz-UZ', { hour: '2-digit', minute: '2-digit' }) : null;
+    s ? new Date(s * 1000).toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit' }) : null;
   const stepTime: Partial<Record<OrderStatus, string | null>> = {
     new: time(order.createdAt),
     preparing: time(order.confirmedAt),

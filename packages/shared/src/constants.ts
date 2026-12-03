@@ -1,7 +1,7 @@
 // Общие константы для API (Workers) и фронтенда (React).
 // Коды — на английском (стабильные значения в БД), подписи — через i18n-словари.
 
-export const LOCALES = ['uz', 'ru'] as const;
+export const LOCALES = ['uz'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'uz';
 

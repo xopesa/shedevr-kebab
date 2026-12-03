@@ -7,7 +7,7 @@ import {
   type UpdateStaffInput,
 } from '@shedevr/shared';
 import { useAuth } from '../../auth/AuthProvider';
-import { useI18n, type MessageKey } from '../../i18n';
+import { DATE_LOCALE, useI18n, type MessageKey } from '../../i18n';
 import { api, ApiRequestError } from '../../lib/api';
 import { confirmDialog, haptic } from '../../lib/telegram';
 
@@ -199,7 +199,7 @@ function StaffRow({
   onUpdated: (s: StaffMemberDto) => void;
   onRemoved: (id: number) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -232,7 +232,7 @@ function StaffRow({
   }
 
   const lastSeen = s.lastSeenAt
-    ? new Date(s.lastSeenAt * 1000).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uz-UZ', {
+    ? new Date(s.lastSeenAt * 1000).toLocaleString(DATE_LOCALE, {
         dateStyle: 'short',
         timeStyle: 'short',
       })

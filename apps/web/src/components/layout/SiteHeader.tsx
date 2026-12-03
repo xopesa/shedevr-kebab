@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router';
-import { LOCALES, formatSom, formatUzPhone, type AuthUser } from '@shedevr/shared';
+import { formatSom, formatUzPhone, type AuthUser } from '@shedevr/shared';
 import { useAuth } from '../../auth/AuthProvider';
 import { useI18n } from '../../i18n';
 import { api } from '../../lib/api';
@@ -35,21 +35,11 @@ export function Logo({ className }: { className?: string }) {
 }
 
 export function SiteHeader() {
-  const { t, locale, setLocale } = useI18n();
+  const { t } = useI18n();
   const { status, user, setUser } = useAuth();
   const { count, subtotal } = useCart();
   const { store } = useMenu();
 
-  async function changeLocale(l: (typeof LOCALES)[number]) {
-    setLocale(l);
-    if (user) {
-      try {
-        setUser(await api<AuthUser>('/auth/me', { method: 'PATCH', body: { locale: l } }));
-      } catch {
-        /* язык уже переключён локально */
-      }
-    }
-  }
 
   const links = [
     { to: '/', label: t('nav.home'), end: true },
@@ -97,20 +87,6 @@ export function SiteHeader() {
             </a>
           )}
 
-          <div className="flex rounded-xl bg-bg p-1" role="group" aria-label={t('common.language')}>
-            {LOCALES.map((l) => (
-              <button
-                key={l}
-                onClick={() => void changeLocale(l)}
-                aria-pressed={l === locale}
-                className={`rounded-lg px-2 py-1 text-xs font-bold uppercase transition ${
-                  l === locale ? 'bg-card text-fg shadow-sm' : 'text-hint'
-                }`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
 
           {status === 'authenticated' ? (
             <Link

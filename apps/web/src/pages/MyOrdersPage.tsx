@@ -4,11 +4,11 @@ import { formatSom, type OrderDto } from '@shedevr/shared';
 import { useAuth } from '../auth/AuthProvider';
 import { LoginBox } from '../auth/LoginBox';
 import { Button, Card, Spinner } from '../components/ui';
-import { useI18n } from '../i18n';
+import { DATE_LOCALE, useI18n } from '../i18n';
 import { api, ApiRequestError } from '../lib/api';
 
 export function MyOrdersPage() {
-  const { t, tl, te, locale } = useI18n();
+  const { t, tl, te } = useI18n();
   const { status, user, inMiniApp, logout } = useAuth();
   const [orders, setOrders] = useState<OrderDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function MyOrdersPage() {
             <p className="line-clamp-1 text-sm text-hint">{o.items.map((i) => `${i.quantity}× ${tl(i.name)}`).join(', ')}</p>
             <div className="flex justify-between text-sm">
               <span className="text-hint">
-                {new Date(o.createdAt * 1000).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uz-UZ', { dateStyle: 'medium', timeStyle: 'short' })}
+                {new Date(o.createdAt * 1000).toLocaleString(DATE_LOCALE, { dateStyle: 'medium', timeStyle: 'short' })}
               </span>
               <span className="font-bold tabular-nums">{formatSom(o.total)}</span>
             </div>

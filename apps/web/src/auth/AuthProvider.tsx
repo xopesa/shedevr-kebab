@@ -8,10 +8,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { AuthResponse, AuthUser, Locale, TelegramWidgetData } from '@shedevr/shared';
+import type { AuthResponse, AuthUser, TelegramWidgetData } from '@shedevr/shared';
 import { api, ApiRequestError, setAuthToken, setUnauthorizedHandler } from '../lib/api';
 import { getWebApp, initMiniApp, isMiniApp } from '../lib/telegram';
-import { useI18n } from '../i18n';
 
 const TOKEN_KEY = 'shedevr.token';
 
@@ -52,20 +51,13 @@ function storeToken(token: string | null): void {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { setLocale } = useI18n();
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUserState] = useState<AuthUser | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const inMiniApp = useRef(isMiniApp()).current;
 
-  const applyUser = useCallback(
-    (u: AuthUser) => {
-      setUserState(u);
-      setLocale(u.locale as Locale);
-    },
-    [setLocale],
-  );
+  const applyUser = useCallback((u: AuthUser) => setUserState(u), []);
 
   const applySession = useCallback(
     (res: AuthResponse) => {

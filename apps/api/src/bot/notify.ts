@@ -4,7 +4,7 @@ import type { Db } from '../db/client';
 import { orders, users } from '../db/schema';
 import type { Env } from '../env';
 import { appButton, esc, inlineKeyboard, tg, TelegramApiError } from './api';
-import { botTexts } from './texts';
+import { t } from './texts';
 
 type UserRow = typeof users.$inferSelect;
 
@@ -36,10 +36,9 @@ export async function notifyCustomerOrderCreated(env: Env, db: Db, userId: numbe
   // Повтор запроса с тем же Idempotency-Key — сообщение уже отправлено
   if (!user || !row || row.customerMessageId || !user.canMessage || user.isBlocked) return;
 
-  const t = botTexts(user.locale);
   const lines = dto.items.map((it) => {
-    const name = esc(it.name[user.locale] ?? it.name.uz);
-    const mods = it.modifiers.map((m) => esc(m.name[user.locale] ?? m.name.uz)).join(', ');
+    const name = esc(it.name.uz);
+    const mods = it.modifiers.map((m) => esc(m.name.uz)).join(', ');
     return `• ${name}${mods ? ` <i>(${mods})</i>` : ''} × ${it.quantity} — ${formatSom(it.lineTotal)}`;
   });
 
@@ -75,7 +74,6 @@ export async function notifyCustomerStatus(
   if (order.status === 'new') return;
   const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
   if (!user || !user.canMessage || user.isBlocked) return;
-  const t = botTexts(user.locale);
   const text =
     `<b>№${order.dailyNumber}</b> — ${t.status[order.status]}` +
     (order.status === 'cancelled' && order.cancelReason ? `\n${esc(order.cancelReason)}` : '');
