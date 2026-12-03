@@ -15,6 +15,7 @@ import { notFound } from '../lib/errors';
 import { validate } from '../lib/validate';
 import { getAuth, requireAuth } from '../middleware/auth';
 import { createOrder, loadOrderDto } from '../services/orders';
+import { notifyCustomerOrderCreated } from '../bot/notify';
 
 const route = new Hono<AppEnv>();
 route.use('*', requireAuth);
@@ -63,8 +64,13 @@ route.post('/', validate('json', createSchema), async (c) => {
   const db = c.get('db');
 
   const order = await createOrder(db, body, { userId, source, idempotencyKey: key });
+  const dto = await loadOrderDto(db, order);
+  // Клиенту в Telegram — «Заказ №N принят» (не задерживает ответ)
+  c.executionCtx.waitUntil(
+    notifyCustomerOrderCreated(c.env, db, userId, dto).catch((e) => console.error('notify customer failed', e)),
+  );
   // TODO(шаг 4): уведомление операторам в Telegram с кнопками [✅ Tasdiqlash] [❌ Bekor qilish]
-  return c.json(await loadOrderDto(db, order), 201);
+  return c.json(dto, 201);
 });
 
 route.get('/my', async (c) => {

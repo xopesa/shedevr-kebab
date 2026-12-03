@@ -13,6 +13,7 @@
     "db:seed:local": "wrangler d1 execute DB --local --file=seed/seed.sql",
     "db:seed:remote": "wrangler d1 execute DB --remote --file=seed/seed.sql",
     "db:studio": "drizzle-kit studio",
+    "bot:setup": "node scripts/setup-bot.mjs",
     "db:demo:local": "wrangler d1 execute DB --local --file=seed/menu-demo.sql",
     "db:demo:remote": "wrangler d1 execute DB --remote --file=seed/menu-demo.sql",
     "db:images:local": "node seed/demo-images.mjs --local",

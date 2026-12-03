@@ -12,6 +12,7 @@ import adminRoutes from './routes/admin';
 import menuRoutes from './routes/menu';
 import orderRoutes from './routes/orders';
 import mediaRoutes from './routes/media';
+import botRoutes from './bot/webhook';
 
 const app = new Hono<AppEnv>();
 
@@ -31,10 +32,11 @@ app.route('/api/admin', adminRoutes);
 app.route('/api/menu', menuRoutes);
 app.route('/api/orders', orderRoutes);
 app.route('/media', mediaRoutes);
+app.route('/telegram', botRoutes);
 
 // Следующие модули:
 // app.route('/api/kds', kdsRoutes)            — шаг 4 (polling)
-// app.post('/telegram/webhook', botHandler)   — шаг 4
+// /telegram/webhook: кнопки операторов    — шаг 4 (клиентская часть бота готова)
 // /api/admin: меню, стоп-лист, статистика    — шаг 5 (сотрудники уже есть)
 
 app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
