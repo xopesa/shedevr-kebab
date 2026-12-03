@@ -20,7 +20,7 @@ export function HomePage() {
     .filter((i) => i.isAvailable)
     .slice(0, 8);
   const hours = store ? hoursLabel(store) : null;
-  const zone = store?.deliveryZones[0];
+  const zones = store?.deliveryZones ?? [];
 
   return (
     <div>
@@ -81,10 +81,19 @@ export function HomePage() {
       {/* ── Доставка / самовывоз ─────────────────────────────── */}
       {store && (
         <section className="relative z-10 mx-auto -mt-6 grid max-w-6xl gap-3 px-4 sm:grid-cols-3">
-          {store.location.deliveryEnabled && zone && (
+          {store.location.deliveryEnabled && zones.length > 0 && (
             <InfoTile icon={<TruckIcon />} title={t('store.delivery')}>
-              {t('store.deliveryInfo', { fee: formatSom(zone.deliveryFee), eta: zone.etaMinutes })}
-              {zone.freeDeliveryFrom && <div>{t('store.freeFrom', { sum: formatSom(zone.freeDeliveryFrom) })}</div>}
+              {zones.map((z) => (
+                <div key={z.id}>
+                  {zones.length > 1 && <span className="font-semibold text-fg">{z.name}: </span>}
+                  {z.feeNegotiable
+                    ? t('cart.negotiable')
+                    : t('store.deliveryInfo', { fee: z.deliveryFee ? formatSom(z.deliveryFee) : t('cart.free'), eta: z.etaMinutes })}
+                  {!z.feeNegotiable && z.freeDeliveryFrom && z.deliveryFee > 0 && (
+                    <div>{t('store.freeFrom', { sum: formatSom(z.freeDeliveryFrom) })}</div>
+                  )}
+                </div>
+              ))}
             </InfoTile>
           )}
           {store.location.pickupEnabled && (

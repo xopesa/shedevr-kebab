@@ -1,4 +1,4 @@
-# Демо-фото меню
+# Фото меню (временные)
 
 Временные иллюстрации, пока нет собственных фото блюд. Заменяются загрузкой фото в админке.
 
@@ -14,7 +14,8 @@
 | hotdog-2.webp | https://unsplash.com/photos/hot-dog-with-mustard-in-a-bun-L6FM5ZPkQ7U |
 | pizza-pepperoni.webp | https://unsplash.com/photos/pepperoni-pizza-on-a-wooden-tray-w1iMfs6yxuo |
 | pizza.webp | https://unsplash.com/photos/pepperoni-pizza-on-marble-table-StmpKyqG5Sc |
-| combo.webp | https://unsplash.com/photos/juicy-burger-with-lettuce-tomato-and-fries-AFX6POIAG-w |
-| fries.webp | https://unsplash.com/photos/basket-of-crispy-seasoned-french-fries-8gxC6aRytBE |
-| drink.webp | https://unsplash.com/photos/clear-drinking-glass-with-ice-and-black-liquid-i597Mg_WSPw |
-| sauce.webp | https://unsplash.com/photos/three-small-bowls-of-different-colored-sauces-on-a-cutting-board-RJEiGBWr5w8 |
+| kfc-wings.webp | https://unsplash.com/photos/delicious-golden-fried-chicken-is-piled-on-a-plate-xdcr4Z-KTcU |
+| kfc-fillet.webp | https://unsplash.com/photos/a-plate-of-fried-food-next-to-a-cup-of-sauce-iGQRdE2WSVI |
+| tea.webp | https://unsplash.com/photos/clear-turkish-tea-glass-BRVpzGwNzzI |
+| coffee.webp | https://unsplash.com/photos/a-cup-of-coffee-with-latte-art-on-a-saucer-5nYLHK68TLM |
+| donar.webp | https://unsplash.com/photos/a-close-up-of-a-sandwich-on-a-plate-jhTzMj5aJQk |

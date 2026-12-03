@@ -47,11 +47,15 @@ export async function notifyCustomerOrderCreated(env: Env, db: Db, userId: numbe
     lines.join('\n'),
     [
       dto.type === 'delivery'
-        ? `${t.deliveryFee}: ${dto.deliveryFee ? formatSom(dto.deliveryFee) : t.free}`
+        ? `${t.deliveryFee}: ${
+            dto.deliveryFeeNegotiable ? t.negotiable : dto.deliveryFee ? formatSom(dto.deliveryFee) : t.free
+          }`
         : null,
       `<b>${t.total}: ${formatSom(dto.total)}</b>`,
       `${t.payment}: ${t.pay[dto.paymentMethod]}`,
-      dto.type === 'delivery' ? `${t.delivery}: ${esc(dto.addressLine ?? '')}` : t.pickup,
+      dto.type === 'delivery'
+        ? `${t.delivery}${dto.deliveryZoneName ? ` (${esc(dto.deliveryZoneName)})` : ''}: ${esc(dto.addressLine ?? '')}`
+        : t.pickup,
       `📞 ${formatUzPhone(dto.customerPhone)}`,
     ]
       .filter(Boolean)

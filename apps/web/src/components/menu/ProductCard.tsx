@@ -85,7 +85,9 @@ export function ProductCard({
               <div className="text-xs text-hint line-through">{formatSom(item.oldPrice)}</div>
             )}
             {priceFrom && <div className="text-[11px] font-semibold text-hint">{t('menu.from')}</div>}
-            <div className="text-[15px] font-extrabold whitespace-nowrap sm:text-lg">{formatSom(item.price)}</div>
+            <div className={`text-[15px] font-extrabold whitespace-nowrap sm:text-lg ${item.price === 0 && !priceFrom ? 'text-success' : ''}`}>
+              {item.price === 0 && !priceFrom ? t('cart.free') : formatSom(item.price)}
+            </div>
           </div>
 
           {item.isAvailable &&

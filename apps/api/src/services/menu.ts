@@ -82,6 +82,8 @@ export async function loadStoreInfo(db: Db): Promise<StoreInfoDto> {
       minOrderAmount: z.minOrderAmount,
       freeDeliveryFrom: z.freeDeliveryFrom,
       etaMinutes: z.etaMinutes,
+      feeNegotiable: z.feeNegotiable,
+      note: z.note,
     })),
     paymentMethods: methods,
     card: methods.includes('card_transfer') ? (cfg['payment.card'] ?? null) : null,

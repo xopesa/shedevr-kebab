@@ -38,6 +38,7 @@ const createSchema = z.object({
       lng: z.number().min(-180).max(180).optional(),
     })
     .optional(),
+  deliveryZoneId: z.number().int().positive().optional(),
   comment: str(500).optional(),
   changeFrom: z.number().int().positive().max(10_000_000).optional(),
   items: z

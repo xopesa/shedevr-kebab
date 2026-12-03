@@ -4,6 +4,7 @@ import {
   formatSom,
   formatUzPhone,
   type CreateOrderInput,
+  type DeliveryZoneDto,
   type OrderDto,
   type OrderType,
   type PaymentMethod,
@@ -43,6 +44,7 @@ export function CheckoutPage() {
 
   const [type, setType] = useState<OrderType>('delivery');
   const [payment, setPayment] = useState<PaymentMethod>('cash');
+  const [zoneId, setZoneId] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [address, setAddress] = useState<Address>(readAddress);
   const [comment, setComment] = useState('');
@@ -61,11 +63,15 @@ export function CheckoutPage() {
     if (!store.paymentMethods.includes(payment) && store.paymentMethods[0]) setPayment(store.paymentMethods[0]);
   }, [store, payment]);
 
-  const zone = store?.deliveryZones[0];
+  const zones = store?.deliveryZones ?? [];
+  const zone = zones.find((z) => z.id === zoneId) ?? zones[0];
+  const negotiable = type === 'delivery' && Boolean(zone?.feeNegotiable);
   const deliveryFee = useMemo(() => {
-    if (type !== 'delivery' || !zone) return 0;
+    if (type !== 'delivery' || !zone || zone.feeNegotiable) return 0;
     return zone.freeDeliveryFrom !== null && cart.subtotal >= zone.freeDeliveryFrom ? 0 : zone.deliveryFee;
   }, [type, zone, cart.subtotal]);
+  const zoneHint = (z: DeliveryZoneDto) =>
+    z.feeNegotiable ? (z.note ?? t('cart.negotiable')) : z.deliveryFee ? formatSom(z.deliveryFee) : t('cart.free');
   const total = cart.subtotal + deliveryFee;
 
   if (cart.lines.length === 0 && !busy) return <Navigate to="/cart" replace />;
@@ -83,6 +89,7 @@ export function CheckoutPage() {
       customerName: name.trim(),
       phone: user.phone,
       address: type === 'delivery' ? address : undefined,
+      deliveryZoneId: type === 'delivery' ? zone?.id : undefined,
       comment: comment.trim() || undefined,
       changeFrom: payment === 'cash' && changeFrom ? Number(changeFrom.replace(/\D/g, '')) || undefined : undefined,
       items: cart.toOrderItems(),
@@ -141,6 +148,23 @@ export function CheckoutPage() {
 
               {type === 'delivery' ? (
                 <div className="space-y-2 pt-1">
+                  {zones.length > 1 && (
+                    <div className="space-y-2 pb-1" role="radiogroup" aria-label={t('checkout.zone')}>
+                      {zones.map((z) => (
+                        <PayOption
+                          key={z.id}
+                          active={zone?.id === z.id}
+                          onClick={() => setZoneId(z.id)}
+                          emoji={z.feeNegotiable ? '🚗' : '🏠'}
+                          title={z.name}
+                          hint={zoneHint(z)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  {negotiable && (
+                    <p className="rounded-2xl bg-soft p-3 text-sm font-semibold text-soft-fg">{t('checkout.negotiableNotice')}</p>
+                  )}
                   <input
                     className={inputCls}
                     placeholder={`${t('checkout.addressLine')} *`}
@@ -234,13 +258,22 @@ export function CheckoutPage() {
               {type === 'delivery' && (
                 <div className="flex justify-between text-sm">
                   <span className="text-hint">{t('cart.delivery')}</span>
-                  <span className="font-semibold tabular-nums">{deliveryFee ? formatSom(deliveryFee) : <span className="font-bold text-success">{t('cart.free')}</span>}</span>
+                  <span className="font-semibold tabular-nums">
+                    {negotiable ? (
+                      <span className="font-bold text-soft-fg">{t('cart.negotiable')}</span>
+                    ) : deliveryFee ? (
+                      formatSom(deliveryFee)
+                    ) : (
+                      <span className="font-bold text-success">{t('cart.free')}</span>
+                    )}
+                  </span>
                 </div>
               )}
               <div className="flex justify-between border-t border-line pt-3 text-xl font-extrabold">
                 <span>{t('cart.total')}</span>
                 <span className="tabular-nums">{formatSom(total)}</span>
               </div>
+              {negotiable && <p className="-mt-1 text-xs text-hint">{t('checkout.totalNoDelivery')}</p>}
 
               {user?.phone && (
                 <p className="text-xs text-hint">{t('checkout.callNotice', { phone: formatUzPhone(user.phone) })}</p>
@@ -274,7 +307,19 @@ function Choice({ active, onClick, icon, children }: { active: boolean; onClick:
   );
 }
 
-function PayOption({ active, onClick, emoji, title, hint }: { active: boolean; onClick: () => void; emoji: string; title: string; hint: string }) {
+function PayOption({
+  active,
+  onClick,
+  emoji,
+  title,
+  hint,
+}: {
+  active: boolean;
+  onClick: () => void;
+  emoji: string;
+  title: string;
+  hint: string;
+}) {
   return (
     <button
       type="button"

@@ -3,8 +3,8 @@ import type { OrderStatus, PaymentMethod } from '@shedevr/shared';
 /** Тексты бота для клиента (только узбекский). */
 export const t = {
   welcome: (name: string, cafe: string) =>
-    `Assalomu alaykum, ${name}! 👋\n\n<b>${cafe}</b> — lavash, burger, hot-dog va pitsa.\n\n` +
-    `Buyurtma berish uchun «🍔 Menyu» tugmasini bosing — yetkazib beramiz yoki o'zingiz olib ketasiz.`,
+    `Assalomu alaykum, ${name}! 👋\n\n<b>${cafe}</b> — pitsa, lavash, donar, burger va KFC.\n📍 Mirbozor\n\n` +
+    `Buyurtma berish uchun «🍔 Menyu» tugmasini bosing. Mirbozor ichida yetkazib berish bepul, yoki o'zingiz olib ketasiz.`,
   btnMenu: '🍔 Menyu',
   btnOrders: '📦 Buyurtmalarim',
   btnContacts: '📞 Aloqa',
@@ -22,6 +22,7 @@ export const t = {
   total: 'Jami',
   deliveryFee: 'Yetkazib berish',
   free: 'bepul',
+  negotiable: "kelishiladi (operator qo'ng'iroq qiladi)",
   delivery: '🚗 Yetkazib berish',
   pickup: "🏃 Olib ketish",
   payment: "To'lov",

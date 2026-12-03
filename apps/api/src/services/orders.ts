@@ -157,10 +157,14 @@ export async function createOrder(
   const lines = await priceItems(db, input.items);
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const itemsCount = lines.reduce((s, l) => s + l.quantity, 0);
+  // Только бесплатные позиции (чай) — это не заказ
+  if (subtotal <= 0) throw badRequest('empty_order', 'Order total must be positive');
 
-  // Доставка: зона по координатам (если заданы и известен центр), иначе — основная зона
+  // Доставка: зона, выбранная клиентом; иначе — по координатам; иначе — единственная/основная
   let deliveryFee = 0;
+  let feeNegotiable = false;
   let zoneId: number | null = null;
+  let zoneName: string | null = null;
   let minOrder = loc.minOrderAmount;
   if (input.type === 'delivery') {
     if (!loc.deliveryEnabled) throw badRequest('delivery_unavailable');
@@ -171,16 +175,23 @@ export async function createOrder(
       .where(and(eq(deliveryZones.locationId, loc.id), eq(deliveryZones.isActive, true)))
       .orderBy(asc(deliveryZones.priority));
     const { lat, lng } = input.address;
-    const zone =
-      lat !== undefined && lng !== undefined && loc.lat !== null && loc.lng !== null
+    if (input.deliveryZoneId === undefined && zones.length > 1 && zones.some((z) => z.type === 'manual')) {
+      throw badRequest('delivery_zone_required');
+    }
+    const zone = input.deliveryZoneId !== undefined
+      ? zones.find((z) => z.id === input.deliveryZoneId)
+      : lat !== undefined && lng !== undefined && loc.lat !== null && loc.lng !== null
         ? zones.find(
             (z) => z.type === 'radius' && z.radiusMeters !== null && distanceMeters(loc.lat!, loc.lng!, lat, lng) <= z.radiusMeters,
           )
         : zones[0];
     if (!zone) throw new ApiError(409, 'out_of_delivery_zone', 'Address is outside delivery zones');
     zoneId = zone.id;
+    zoneName = zone.name;
     minOrder = Math.max(minOrder, zone.minOrderAmount);
-    deliveryFee = zone.freeDeliveryFrom !== null && subtotal >= zone.freeDeliveryFrom ? 0 : zone.deliveryFee;
+    feeNegotiable = zone.feeNegotiable;
+    deliveryFee =
+      feeNegotiable || (zone.freeDeliveryFrom !== null && subtotal >= zone.freeDeliveryFrom) ? 0 : zone.deliveryFee;
   } else if (!loc.pickupEnabled) {
     throw badRequest('pickup_unavailable');
   }
@@ -220,6 +231,8 @@ export async function createOrder(
       lat: addr?.lat ?? null,
       lng: addr?.lng ?? null,
       deliveryZoneId: zoneId,
+      deliveryZoneName: zoneName,
+      deliveryFeeNegotiable: feeNegotiable,
       comment: input.comment?.trim() || null,
       changeFrom: input.paymentMethod === 'cash' ? (input.changeFrom ?? null) : null,
       subtotal,
@@ -303,6 +316,8 @@ export async function loadOrderDto(db: Db, order: OrderRow): Promise<OrderDto> {
     changeFrom: order.changeFrom,
     subtotal: order.subtotal,
     deliveryFee: order.deliveryFee,
+    deliveryFeeNegotiable: order.deliveryFeeNegotiable,
+    deliveryZoneName: order.deliveryZoneName,
     discountTotal: order.discountTotal,
     total: order.total,
     items: items.map((i) => ({

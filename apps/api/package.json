@@ -10,14 +10,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "db:seed:local": "wrangler d1 execute DB --local --file=seed/seed.sql",
-    "db:seed:remote": "wrangler d1 execute DB --remote --file=seed/seed.sql",
+    "db:seed:local": "node seed/seed.ts --local",
+    "db:seed:remote": "node seed/seed.ts --remote",
+    "db:reset-menu:local": "node seed/seed.ts --local --reset",
+    "db:reset-menu:remote": "node seed/seed.ts --remote --reset",
     "db:studio": "drizzle-kit studio",
-    "bot:setup": "node scripts/setup-bot.mjs",
-    "db:demo:local": "wrangler d1 execute DB --local --file=seed/menu-demo.sql",
-    "db:demo:remote": "wrangler d1 execute DB --remote --file=seed/menu-demo.sql",
-    "db:images:local": "node seed/demo-images.mjs --local",
-    "db:images:remote": "node seed/demo-images.mjs --remote"
+    "bot:setup": "node scripts/setup-bot.mjs"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.0",

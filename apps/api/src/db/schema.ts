@@ -113,6 +113,10 @@ export const deliveryZones = sqliteTable(
     /** Для type='polygon': [[lat, lng], ...] */
     polygon: text('polygon', { mode: 'json' }).$type<[number, number][]>(),
     deliveryFee: integer('delivery_fee').notNull().default(0),
+    /** Цена доставки согласуется по звонку (напр. «за пределы Мирбазара — 50/50»). */
+    feeNegotiable: bool('fee_negotiable').notNull().default(false),
+    /** Пояснение для клиента при выборе зоны. */
+    note: text('note'),
     minOrderAmount: integer('min_order_amount').notNull().default(0),
     /** Бесплатная доставка от суммы (null — никогда). */
     freeDeliveryFrom: integer('free_delivery_from'),
@@ -379,6 +383,10 @@ export const orders = sqliteTable(
     // Суммы, so'm
     subtotal: integer('subtotal').notNull(),
     deliveryFee: integer('delivery_fee').notNull().default(0),
+    /** Доставка по договорённости — сумма согласуется по звонку и в total не входит. */
+    deliveryFeeNegotiable: bool('delivery_fee_negotiable').notNull().default(false),
+    /** Снимок названия зоны на момент заказа. */
+    deliveryZoneName: text('delivery_zone_name'),
     discountTotal: integer('discount_total').notNull().default(0),
     total: integer('total').notNull(),
     itemsCount: integer('items_count').notNull(),

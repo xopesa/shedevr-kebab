@@ -15,6 +15,13 @@
       "when": 1796281276068,
       "tag": "0001_category_icon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796298559352,
+      "tag": "0002_delivery_zone_choice",
+      "breakpoints": true
     }
   ]
 }

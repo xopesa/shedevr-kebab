@@ -66,6 +66,10 @@ export interface DeliveryZoneDto {
   minOrderAmount: number;
   freeDeliveryFrom: number | null;
   etaMinutes: number;
+  /** Цена доставки согласуется с клиентом по телефону (deliveryFee не применяется). */
+  feeNegotiable: boolean;
+  /** Пояснение для клиента при оформлении. */
+  note: string | null;
 }
 
 export interface StoreInfoDto {
@@ -119,6 +123,8 @@ export interface CreateOrderInput {
     lat?: number;
     lng?: number;
   };
+  /** Зона доставки, выбранная клиентом (обязательна, если зон больше одной). */
+  deliveryZoneId?: number;
   comment?: string;
   /** Сдача с купюры (для cash). */
   changeFrom?: number;
@@ -143,6 +149,9 @@ export interface OrderDto {
   changeFrom: number | null;
   subtotal: number;
   deliveryFee: number;
+  /** Доставка «по договорённости»: deliveryFee = 0, итог без учёта доставки. */
+  deliveryFeeNegotiable: boolean;
+  deliveryZoneName: string | null;
   discountTotal: number;
   total: number;
   items: {

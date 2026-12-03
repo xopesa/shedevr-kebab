@@ -54,9 +54,9 @@ await call('setMyCommands', { commands: commands.map(([command, description]) =>
 
 await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: `${WEB_URL}/menu` } } });
 
-await call('setMyShortDescription', { short_description: 'Lavash, burger, hot-dog, pitsa — yetkazib berish va olib ketish 🍔' });
+await call('setMyShortDescription', { short_description: "Pitsa, lavash, donar, burger, KFC — Mirbozor. Yetkazib berish bepul 🍕" });
 await call('setMyDescription', {
-  description: "Shedevr Kebab 🔥\nMazali lavash, burger, hot-dog va pitsa.\n«Boshlash» ni bosing va Telegram ichida buyurtma bering.",
+  description: "Shedevr Kebab 🔥\nMirbozordagi pitsa, lavash, donar, burger va KFC.\nMirbozor ichida yetkazib berish bepul.\n«Boshlash» ni bosing va Telegram ichida buyurtma bering.",
 });
 
 // Русские версии команд и описаний больше не используются — удаляем, чтобы всем показывался узбекский

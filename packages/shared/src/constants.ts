@@ -74,7 +74,8 @@ export const STATUS_ACTOR_TYPES = ['customer', 'staff', 'system'] as const;
 export const STATUS_CHANGE_VIA = ['storefront', 'kds', 'telegram', 'admin', 'system'] as const;
 
 export const MODIFIER_SELECTION = ['single', 'multiple'] as const;
-export const DELIVERY_ZONE_TYPES = ['radius', 'polygon'] as const;
+/** radius/polygon — зона по координатам; manual — клиент выбирает зону сам («Mirbozor ichida» / «tashqarisiga»). */
+export const DELIVERY_ZONE_TYPES = ['radius', 'polygon', 'manual'] as const;
 
 /** Ключи таблицы settings и типы их значений. */
 export interface SettingsMap {

@@ -152,16 +152,23 @@ export function OrderPage() {
           ))}
         </ul>
         <div className="space-y-1 border-t border-line pt-3 text-sm">
-          {order.deliveryFee > 0 && (
+          {order.type === 'delivery' && (
             <div className="flex justify-between">
               <span className="text-hint">{t('cart.delivery')}</span>
-              <span className="tabular-nums">{formatSom(order.deliveryFee)}</span>
+              {order.deliveryFeeNegotiable ? (
+                <span className="font-bold text-soft-fg">{t('cart.negotiable')}</span>
+              ) : order.deliveryFee > 0 ? (
+                <span className="tabular-nums">{formatSom(order.deliveryFee)}</span>
+              ) : (
+                <span className="font-bold text-success">{t('cart.free')}</span>
+              )}
             </div>
           )}
           <div className="flex justify-between text-lg font-extrabold">
             <span>{t('cart.total')}</span>
             <span className="tabular-nums">{formatSom(order.total)}</span>
           </div>
+          {order.deliveryFeeNegotiable && <p className="text-xs text-hint">{t('checkout.totalNoDelivery')}</p>}
         </div>
       </Card>
 
@@ -169,7 +176,7 @@ export function OrderPage() {
         <h2 className="font-bold">{t('order.details')}</h2>
         <Row label={order.type === 'delivery' ? t('checkout.delivery') : t('checkout.pickup')}>
           {order.type === 'delivery'
-            ? [order.addressLine, order.entrance && `${t('checkout.entrance')} ${order.entrance}`, order.floor && `${t('checkout.floor')} ${order.floor}`, order.apartment && `${t('checkout.apartment')} ${order.apartment}`, order.landmark]
+            ? [order.deliveryZoneName, order.addressLine, order.entrance && `${t('checkout.entrance')} ${order.entrance}`, order.floor && `${t('checkout.floor')} ${order.floor}`, order.apartment && `${t('checkout.apartment')} ${order.apartment}`, order.landmark]
                 .filter(Boolean)
                 .join(', ')
             : '—'}
