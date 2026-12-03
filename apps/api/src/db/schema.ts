@@ -138,6 +138,8 @@ export const categories = sqliteTable(
     slug: text('slug').notNull().unique(),
     name: i18n('name').notNull(),
     description: i18n('description'),
+    /** Эмодзи-иконка для вкладок категорий и заглушки фото (🌯, 🍔, 🍕). */
+    icon: text('icon'),
     /** Ключ объекта в R2 (MEDIA), напр. 'categories/12/ab3f.webp' */
     imageKey: text('image_key'),
     sortOrder: integer('sort_order').notNull().default(0),

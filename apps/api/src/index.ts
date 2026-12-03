@@ -9,6 +9,9 @@ import { corsMiddleware } from './middleware/cors';
 import { runScheduled } from './cron';
 import authRoutes from './routes/auth';
 import adminRoutes from './routes/admin';
+import menuRoutes from './routes/menu';
+import orderRoutes from './routes/orders';
+import mediaRoutes from './routes/media';
 
 const app = new Hono<AppEnv>();
 
@@ -23,14 +26,14 @@ app.use('/api/*', authOptional);
 app.get('/api/health', (c) => c.json({ ok: true, env: c.env.APP_ENV }));
 app.route('/api/auth', authRoutes);
 app.route('/api/admin', adminRoutes);
+app.route('/api/menu', menuRoutes);
+app.route('/api/orders', orderRoutes);
+app.route('/media', mediaRoutes);
 
 // Следующие модули:
-// app.route('/api/menu', menuRoutes)          — шаг 3
-// app.route('/api/orders', orderRoutes)       — шаг 3
 // app.route('/api/kds', kdsRoutes)            — шаг 4 (polling)
 // app.post('/telegram/webhook', botHandler)   — шаг 4
 // /api/admin: меню, стоп-лист, статистика    — шаг 5 (сотрудники уже есть)
-// app.get('/media/*', mediaHandler)           — шаг 3 (R2)
 
 app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
 

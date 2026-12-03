@@ -38,6 +38,8 @@ interface I18nValue {
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   /** Для контента меню: { uz, ru? } → строка на текущем языке (fallback на uz). */
   tl: (text: { uz: string; ru?: string } | null | undefined) => string;
+  /** Текст ошибки по коду API (errors.<code>), иначе — общий. */
+  te: (code: string | null | undefined) => string;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -66,6 +68,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         return s;
       },
       tl: (text) => (text ? (text[locale as 'uz' | 'ru'] ?? text.uz) : ''),
+      te: (code) =>
+        lookup(dict, `errors.${code ?? 'generic'}`) ?? lookup(dict, 'errors.generic') ?? 'Error',
     };
   }, [locale, setLocale]);
 

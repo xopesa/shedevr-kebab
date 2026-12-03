@@ -29,7 +29,7 @@ export const corsMiddleware = createMiddleware<AppEnv>((c, next) =>
   cors({
     origin: (origin) => (origin && isAllowedOrigin(origin, c.env.CORS_ORIGINS) ? origin : null),
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
+    allowHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Client'],
     maxAge: 86400,
   })(c, next),
 );

@@ -2,22 +2,39 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { RequireStaff } from './auth/RequireStaff';
 import { FullScreenMessage } from './components/FullScreenMessage';
-import { I18nProvider, useI18n, type MessageKey } from './i18n';
+import { SiteLayout } from './components/layout/SiteLayout';
+import { Spinner } from './components/ui';
+import { I18nProvider, useI18n } from './i18n';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
-import { AdminLayout } from './pages/admin/AdminLayout';
+import { MenuPage } from './pages/MenuPage';
+import { MyOrdersPage } from './pages/MyOrdersPage';
+import { OrderPage } from './pages/OrderPage';
+import { CartProvider } from './store/cart';
+import { MenuProvider } from './store/menu';
 
 function Shell() {
-  const { status, errorCode, retry } = useAuth();
-  const { t } = useI18n();
+  const { status, errorCode, retry, inMiniApp } = useAuth();
+  const { t, te } = useI18n();
 
-  if (status === 'loading') return <FullScreenMessage text={t('common.loading')} />;
+  // В Mini App без успешного входа заказать нельзя — показываем экран ошибки.
+  // В браузере витрина доступна и анонимно.
+  if (inMiniApp && status === 'loading') {
+    return (
+      <div className="grid min-h-dvh place-items-center">
+        <Spinner />
+      </div>
+    );
+  }
   if (status === 'error') {
     return (
       <FullScreenMessage
-        text={t(`errors.${errorCode ?? 'generic'}` as MessageKey)}
+        text={te(errorCode)}
         action={
-          <button onClick={retry} className="rounded-xl bg-primary px-4 py-2 text-primary-fg">
+          <button onClick={retry} className="rounded-2xl bg-primary px-5 py-2.5 font-semibold text-primary-fg">
             {t('common.retry')}
           </button>
         }
@@ -27,8 +44,17 @@ function Shell() {
 
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={status === 'authenticated' ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route element={<SiteLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/menu" element={<MenuPage />} />
+        <Route path="/menu/:slug" element={<MenuPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order/:publicId" element={<OrderPage />} />
+        <Route path="/orders" element={<MyOrdersPage />} />
+        <Route path="/login" element={status === 'authenticated' ? <Navigate to="/" replace /> : <LoginPage />} />
+      </Route>
+
       <Route
         path="/kitchen"
         element={
@@ -54,9 +80,13 @@ export function App() {
   return (
     <I18nProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <Shell />
-        </BrowserRouter>
+        <MenuProvider>
+          <CartProvider>
+            <BrowserRouter>
+              <Shell />
+            </BrowserRouter>
+          </CartProvider>
+        </MenuProvider>
       </AuthProvider>
     </I18nProvider>
   );

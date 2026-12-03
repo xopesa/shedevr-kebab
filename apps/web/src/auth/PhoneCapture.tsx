@@ -61,7 +61,7 @@ export function PhoneCapture({ onDone }: { onDone?: (phone: string) => void }) {
 
   if (user?.phone && !editing) {
     return (
-      <div className="flex items-center justify-between rounded-xl bg-surface p-3">
+      <div className="flex items-center justify-between rounded-2xl bg-bg p-3">
         <div>
           <div className="font-medium">{formatUzPhone(user.phone)}</div>
           {user.phoneVerified && <div className="text-xs text-hint">✓ {t('phone.verified')}</div>}
@@ -85,7 +85,7 @@ export function PhoneCapture({ onDone }: { onDone?: (phone: string) => void }) {
           type="button"
           disabled={busy}
           onClick={shareNative}
-          className="w-full rounded-xl bg-primary py-3 font-medium text-primary-fg disabled:opacity-60"
+          className="w-full rounded-2xl bg-primary py-3 font-medium text-primary-fg disabled:opacity-60"
         >
           {t('phone.shareButton')}
         </button>
@@ -100,15 +100,15 @@ export function PhoneCapture({ onDone }: { onDone?: (phone: string) => void }) {
           placeholder={t('phone.placeholder')}
           value={value}
           onChange={(e) => setValue(maskInput(e.target.value))}
-          className="min-w-0 flex-1 rounded-xl bg-surface px-3 py-3 outline-none focus:ring-2 focus:ring-primary"
+          className="min-w-0 flex-1 rounded-2xl bg-bg px-3 py-3 outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           type="submit"
           disabled={busy}
           className={
             nativeAvailable
-              ? 'rounded-xl bg-surface px-4 font-medium disabled:opacity-60'
-              : 'rounded-xl bg-primary px-4 font-medium text-primary-fg disabled:opacity-60'
+              ? 'rounded-2xl bg-bg px-4 font-medium disabled:opacity-60'
+              : 'rounded-2xl bg-primary px-4 font-medium text-primary-fg disabled:opacity-60'
           }
         >
           {t('common.save')}
