@@ -1,11 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
-import { RequireStaff } from './auth/RequireStaff';
 import { FullScreenMessage } from './components/FullScreenMessage';
 import { SiteLayout } from './components/layout/SiteLayout';
 import { Spinner } from './components/ui';
 import { I18nProvider, useI18n } from './i18n';
-import { AdminLayout } from './pages/admin/AdminLayout';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { HomePage } from './pages/HomePage';
@@ -55,22 +53,6 @@ function Shell() {
         <Route path="/login" element={status === 'authenticated' ? <Navigate to="/" replace /> : <LoginPage />} />
       </Route>
 
-      <Route
-        path="/kitchen"
-        element={
-          <RequireStaff roles={['admin', 'operator', 'kitchen', 'courier']}>
-            <FullScreenMessage text="KDS — 4-qadam" />
-          </RequireStaff>
-        }
-      />
-      <Route
-        path="/admin/*"
-        element={
-          <RequireStaff roles={['admin', 'operator']}>
-            <AdminLayout />
-          </RequireStaff>
-        }
-      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

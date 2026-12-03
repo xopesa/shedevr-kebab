@@ -21,7 +21,7 @@ TIMEZONE = "Asia/Tashkent"
 WEB_APP_URL = "https://shedevr-web.pages.dev"
 # Разрешённые Origin через запятую. `*.` разрешает поддомены — превью-деплои Pages
 # имеют вид https://<hash>.shedevr-web.pages.dev
-CORS_ORIGINS = "https://shedevr-web.pages.dev,https://*.shedevr-web.pages.dev"
+CORS_ORIGINS = "https://shedevr-web.pages.dev,https://*.shedevr-web.pages.dev,https://shedevr-admin.pages.dev,https://*.shedevr-admin.pages.dev"
 BOT_USERNAME = "shedevrkebab_bot"
 # Срок жизни сессии (JWT), секунды — 30 дней
 SESSION_TTL_SEC = "2592000"
@@ -46,4 +46,3 @@ crons = ["0 22 * * *"]  # 03:00 по Ташкенту
 #   BOT_TOKEN           — токен бота (@BotFather); им же проверяются initData и Login Widget
 #   BOT_WEBHOOK_SECRET  — X-Telegram-Bot-Api-Secret-Token для вебхука
 #   JWT_SECRET          — подпись сессий, ≥ 32 случайных символа
-#   OWNER_TELEGRAM_ID   — Telegram ID владельца: при входе автоматически получает роль owner

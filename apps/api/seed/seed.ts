@@ -13,6 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { pbkdf2Sync, randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,9 @@ const ZONES = [
     eta: 60,
   },
 ];
+
+/** Вход в админ-панель по умолчанию (shedevr-admin.pages.dev). Сменить после первого входа! */
+const DEFAULT_ADMIN = { username: 'admin', password: 'admin', displayName: 'Administrator' };
 
 const SETTINGS: Record<string, unknown> = {
   'cafe.name': CAFE.name,
@@ -203,6 +207,19 @@ SELECT 1, ${q(z.name)}, 'manual', ${z.fee}, ${z.negotiable ? 1 : 0}, ${q(z.note)
 WHERE NOT EXISTS (SELECT 1 FROM delivery_zones WHERE location_id = 1 AND name = ${q(z.name)});`,
   );
 });
+
+// Учётная запись админ-панели по умолчанию — только если владельца ещё нет.
+// Пароль меняется в админке («Profil»); пока он стандартный — там висит предупреждение.
+{
+  const salt = randomBytes(16);
+  const hash = pbkdf2Sync(DEFAULT_ADMIN.password, salt, 100_000, 32, 'sha256');
+  const stored = `pbkdf2$100000$${salt.toString('base64')}$${hash.toString('base64')}`;
+  sql.push(
+    `INSERT INTO staff_members (username, password_hash, display_name, role, must_change_password)
+SELECT ${q(DEFAULT_ADMIN.username)}, ${q(stored)}, ${q(DEFAULT_ADMIN.displayName)}, 'owner', 1
+WHERE NOT EXISTS (SELECT 1 FROM staff_members WHERE role = 'owner' OR username = ${q(DEFAULT_ADMIN.username)});`,
+  );
+}
 
 for (const [key, value] of Object.entries(SETTINGS)) {
   const overwrite = reset && !SETTINGS_KEEP_ON_RESET.has(key);

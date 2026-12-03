@@ -47,7 +47,6 @@ export function SiteHeader() {
     ...(status === 'authenticated' ? [{ to: '/orders', label: t('nav.orders') }] : []),
     { to: '/#contacts', label: t('nav.contacts') },
   ];
-  const isStaff = Boolean(user?.staff);
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur-md">
@@ -69,11 +68,6 @@ export function SiteHeader() {
               {l.label}
             </NavLink>
           ))}
-          {isStaff && (
-            <NavLink to={['owner', 'admin', 'operator'].includes(user!.staff!.role) ? '/admin' : '/kitchen'} className="rounded-xl px-3 py-2 text-sm font-semibold text-hint hover:text-fg">
-              {user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? t('nav.admin') : t('nav.kitchen')}
-            </NavLink>
-          )}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
@@ -136,11 +130,6 @@ export function SiteHeader() {
             {l.label}
           </NavLink>
         ))}
-        {isStaff && (
-          <NavLink to={['owner', 'admin', 'operator'].includes(user!.staff!.role) ? '/admin' : '/kitchen'} className="shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold text-hint">
-            {user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? t('nav.admin') : t('nav.kitchen')}
-          </NavLink>
-        )}
         {status !== 'authenticated' && (
           <NavLink to="/login" className="shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold text-link">
             {t('nav.login')}

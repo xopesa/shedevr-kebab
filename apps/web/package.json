@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --mode admindev",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name shedevr-web --branch main"
+    "deploy": "npm run build && wrangler pages deploy dist --project-name shedevr-web --branch main",
+    "build:admin": "tsc --noEmit && vite build --mode admin",
+    "deploy:admin": "npm run build:admin && wrangler pages deploy dist-admin --project-name shedevr-admin --branch main"
   },
   "dependencies": {
     "@shedevr/shared": "*",

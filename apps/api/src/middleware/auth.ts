@@ -1,7 +1,9 @@
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { StaffRole } from '@shedevr/shared';
-import { getActiveStaff } from '../auth/service';
+import { eq } from 'drizzle-orm';
+import { readStaffSession } from '../auth/staff-session';
+import { staffMembers } from '../db/schema';
 import { readSession } from '../auth/jwt';
 import type { AppEnv, AuthContext, StaffContext } from '../env';
 import { forbidden, unauthorized } from '../lib/errors';
@@ -22,24 +24,25 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
 });
 
 /**
- * Пускает только активных сотрудников с одной из ролей. owner проходит всегда.
- * Роль читается из БД на каждом запросе: деактивация сотрудника действует сразу, без ожидания истечения JWT.
+ * Админ-панель: сессия сотрудника (логин/пароль), не клиентская Telegram-сессия.
+ * Сотрудник читается из БД на каждом запросе: отключение или смена пароля действуют сразу.
+ * owner проходит всегда; без ролей — любой активный сотрудник.
  */
 export function requireStaff(...roles: StaffRole[]) {
   return createMiddleware<AppEnv>(async (c, next) => {
-    const auth = c.get('auth');
-    if (!auth) throw unauthorized();
-    const staff = await getActiveStaff(c.get('db'), auth.telegramId);
-    if (!staff) throw forbidden('Staff only');
+    let staff = c.get('staff');
+    if (!staff) {
+      const header = c.req.header('Authorization');
+      const session = header?.startsWith('Bearer ') ? await readStaffSession(c.env, header.slice(7).trim()) : null;
+      if (!session) throw unauthorized();
+      const row = await c.get('db').query.staffMembers.findFirst({ where: eq(staffMembers.id, session.staffId) });
+      if (!row || !row.isActive || row.sessionVersion !== session.version) throw unauthorized('Session expired');
+      staff = { id: row.id, role: row.role, locationId: row.locationId, displayName: row.displayName };
+      c.set('staff', staff);
+    }
     if (staff.role !== 'owner' && roles.length > 0 && !roles.includes(staff.role)) {
       throw forbidden(`Role ${staff.role} is not allowed`);
     }
-    c.set('staff', {
-      id: staff.id,
-      role: staff.role,
-      locationId: staff.locationId,
-      displayName: staff.displayName,
-    });
     await next();
   });
 }

@@ -1,4 +1,4 @@
-import type { Locale, StaffRole } from './constants';
+
 
 /** Пользователь, как его видит фронтенд после входа. */
 export interface AuthUser {
@@ -10,8 +10,6 @@ export interface AuthUser {
   photoUrl: string | null;
   phone: string | null;
   phoneVerified: boolean;
-  /** null — обычный клиент. */
-  staff: { id: number; role: StaffRole; locationId: number | null; displayName: string } | null;
 }
 
 export interface AuthResponse {

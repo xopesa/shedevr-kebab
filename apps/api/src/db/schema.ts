@@ -318,7 +318,20 @@ export const staffMembers = sqliteTable(
   'staff_members',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    telegramId: integer('telegram_id').notNull().unique(),
+    /** Логин в админ-панель (нижний регистр). */
+    username: text('username').notNull().unique(),
+    /** PBKDF2-SHA256: 'pbkdf2$<iterations>$<salt b64>$<hash b64>'. */
+    passwordHash: text('password_hash').notNull(),
+    /** Увеличивается при смене пароля/отключении — старые сессии перестают действовать. */
+    sessionVersion: integer('session_version').notNull().default(1),
+    /** Стоит стандартный пароль — в админке показываем предупреждение. */
+    mustChangePassword: bool('must_change_password').notNull().default(false),
+    /** Защита от перебора пароля. */
+    failedLogins: integer('failed_logins').notNull().default(0),
+    lockedUntil: ts('locked_until'),
+    lastLoginAt: ts('last_login_at'),
+    /** Необязательно: Telegram для уведомлений о заказах (вход в админку — только по паролю). */
+    telegramId: integer('telegram_id').unique(),
     userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
     displayName: text('display_name').notNull(),
     role: text('role', { enum: STAFF_ROLES }).notNull(),

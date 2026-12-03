@@ -1,38 +1,63 @@
 import type { StaffRole } from './constants';
 
-/** Сотрудник в админке. Время — unix seconds. */
+/** Сотрудник в админке. Время — unix seconds. Вход — по логину и паролю. */
 export interface StaffMemberDto {
   id: number;
-  telegramId: number;
+  username: string;
   displayName: string;
   role: StaffRole;
-  locationId: number | null;
   isActive: boolean;
-  /** Данные из профиля Telegram — появляются после первого входа сотрудника. */
-  username: string | null;
-  photoUrl: string | null;
-  lastSeenAt: number | null;
-  hasLoggedIn: boolean;
-  /** Бот может писать сотруднику (нажал /start) — без этого уведомления о заказах не дойдут. */
-  canMessage: boolean;
-  /** Владелец из OWNER_TELEGRAM_ID: роль и доступ не меняются из админки. */
-  isProtected: boolean;
+  /** Необязательно: Telegram ID для уведомлений о заказах в бот. */
+  telegramId: number | null;
+  mustChangePassword: boolean;
+  lastLoginAt: number | null;
   createdAt: number;
 }
 
 export interface CreateStaffInput {
-  telegramId: number;
-  displayName?: string;
+  username: string;
+  password: string;
+  displayName: string;
   role: StaffRole;
-  locationId?: number | null;
+  telegramId?: number | null;
 }
 
 export interface UpdateStaffInput {
   displayName?: string;
   role?: StaffRole;
   isActive?: boolean;
-  locationId?: number | null;
+  telegramId?: number | null;
+  /** Новый пароль (сброс администратором) — все сессии сотрудника завершаются. */
+  password?: string;
 }
+
+/** Текущий сотрудник админ-панели. */
+export interface AdminMe {
+  id: number;
+  username: string;
+  displayName: string;
+  role: StaffRole;
+  mustChangePassword: boolean;
+}
+
+export interface AdminLoginResponse {
+  token: string;
+  expiresAt: number;
+  me: AdminMe;
+}
+
+/** Смена своих данных: currentPassword обязателен всегда. */
+export interface UpdateMeInput {
+  currentPassword: string;
+  username?: string;
+  displayName?: string;
+  newPassword?: string;
+}
+
+export const USERNAME_RE = /^[a-z0-9._-]{3,32}$/;
+export const MIN_PASSWORD = 6;
+
+export const normalizeUsername = (s: string) => s.trim().toLowerCase();
 
 /** Порядок отображения ролей в списке. */
 export const STAFF_ROLE_ORDER: readonly StaffRole[] = ['owner', 'admin', 'operator', 'kitchen', 'courier'];

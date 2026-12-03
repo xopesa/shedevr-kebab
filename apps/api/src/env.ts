@@ -20,7 +20,6 @@ export interface Env {
   BOT_TOKEN: string;
   BOT_WEBHOOK_SECRET: string;
   JWT_SECRET: string;
-  OWNER_TELEGRAM_ID?: string;
 }
 
 /** Кто сделал запрос (из JWT). */

@@ -8,7 +8,6 @@ import { Hono } from 'hono';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { ORDER_TYPES, PAYMENT_METHODS } from '@shedevr/shared';
-import { getActiveStaff } from '../auth/service';
 import { orders } from '../db/schema';
 import type { AppEnv } from '../env';
 import { notFound } from '../lib/errors';
@@ -90,8 +89,8 @@ route.get('/:publicId', validate('param', z.object({ publicId: z.string().min(8)
   const db = c.get('db');
   const order = await db.query.orders.findFirst({ where: eq(orders.publicId, c.req.valid('param').publicId) });
   if (!order) throw notFound();
-  // Свой заказ — клиенту; любой — сотруднику
-  if (order.userId !== userId && !(await getActiveStaff(db, telegramId))) throw notFound();
+  // Только свой заказ (сотрудники смотрят заказы в админ-панели)
+  if (order.userId !== userId) throw notFound();
   return c.json(await loadOrderDto(db, order));
 });
 

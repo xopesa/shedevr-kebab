@@ -43,7 +43,6 @@ export function MyOrdersPage() {
       {user && (
         <p className="text-sm text-hint">
           {t('auth.hello', { name: user.firstName ?? '' })}
-          {user.staff && ` · ${t(`role.${user.staff.role}`)}`}
         </p>
       )}
 

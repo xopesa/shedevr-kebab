@@ -22,6 +22,13 @@
       "when": 1796298559352,
       "tag": "0002_delivery_zone_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796301484205,
+      "tag": "0003_staff_password_login",
+      "breakpoints": true
     }
   ]
 }

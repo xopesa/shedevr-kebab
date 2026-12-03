@@ -12,7 +12,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { normalizeUzPhone, type AuthResponse } from '@shedevr/shared';
 import { issueSession } from '../auth/jwt';
-import { getActiveStaff, linkStaff, toAuthUser, upsertTelegramUser } from '../auth/service';
+import { toAuthUser, upsertTelegramUser } from '../auth/service';
 import {
   verifyContactResponse,
   verifyLoginWidget,
@@ -35,9 +35,8 @@ async function completeLogin(
 ): Promise<AuthResponse> {
   const db = c.get('db');
   const user = await upsertTelegramUser(db, tg, opts);
-  const staff = await linkStaff(db, c.env, user, tg);
   const session = await issueSession(c.env, user);
-  return { ...session, user: toAuthUser(user, staff) };
+  return { ...session, user: toAuthUser(user) };
 }
 
 // ── Mini App ────────────────────────────────────────────────────────────────
@@ -97,8 +96,7 @@ auth.get('/me', requireAuth, async (c) => {
   const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
   if (!user) throw new ApiError(401, 'unauthorized', 'User no longer exists');
   if (user.isBlocked) throw forbidden('User is blocked');
-  const staff = await getActiveStaff(db, telegramId);
-  return c.json(toAuthUser(user, staff));
+  return c.json(toAuthUser(user));
 });
 
 /**
@@ -135,7 +133,7 @@ auth.put('/me/phone', requireAuth, validate('json', phoneSchema), async (c) => {
     .where(eq(users.id, userId))
     .returning();
   if (!user) throw notFound();
-  return c.json(toAuthUser(user, await getActiveStaff(db, telegramId)));
+  return c.json(toAuthUser(user));
 });
 
 export default auth;

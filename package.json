@@ -9,12 +9,14 @@
   "scripts": {
     "dev:api": "npm run dev -w @shedevr/api",
     "dev:web": "npm run dev -w @shedevr/web",
+    "dev:admin": "npm run dev:admin -w @shedevr/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:generate": "npm run db:generate -w @shedevr/api",
     "db:migrate:local": "npm run db:migrate:local -w @shedevr/api",
     "db:migrate:remote": "npm run db:migrate:remote -w @shedevr/api",
     "deploy:api": "npm run deploy -w @shedevr/api",
-    "deploy:web": "npm run deploy -w @shedevr/web"
+    "deploy:web": "npm run deploy -w @shedevr/web",
+    "deploy:admin": "npm run deploy:admin -w @shedevr/web"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
