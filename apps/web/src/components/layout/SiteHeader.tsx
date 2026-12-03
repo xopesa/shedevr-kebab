@@ -70,7 +70,7 @@ export function SiteHeader() {
             </NavLink>
           ))}
           {isStaff && (
-            <NavLink to={user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? '/admin' : '/kitchen'} className="rounded-xl px-3 py-2 text-sm font-semibold text-hint hover:text-fg">
+            <NavLink to={['owner', 'admin', 'operator'].includes(user!.staff!.role) ? '/admin' : '/kitchen'} className="rounded-xl px-3 py-2 text-sm font-semibold text-hint hover:text-fg">
               {user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? t('nav.admin') : t('nav.kitchen')}
             </NavLink>
           )}
@@ -137,7 +137,7 @@ export function SiteHeader() {
           </NavLink>
         ))}
         {isStaff && (
-          <NavLink to={user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? '/admin' : '/kitchen'} className="shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold text-hint">
+          <NavLink to={['owner', 'admin', 'operator'].includes(user!.staff!.role) ? '/admin' : '/kitchen'} className="shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold text-hint">
             {user!.staff!.role === 'owner' || user!.staff!.role === 'admin' ? t('nav.admin') : t('nav.kitchen')}
           </NavLink>
         )}

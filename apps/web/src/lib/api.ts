@@ -26,18 +26,20 @@ export class ApiRequestError extends Error {
 
 export async function api<T>(
   path: string,
-  init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+  init: { method?: string; body?: unknown; form?: FormData; headers?: Record<string, string> } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { ...init.headers };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
+  const hasBody = init.body !== undefined || init.form !== undefined;
 
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api${path}`, {
-      method: init.method ?? (init.body !== undefined ? 'POST' : 'GET'),
+      method: init.method ?? (hasBody ? 'POST' : 'GET'),
       headers,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      // FormData — браузер сам ставит multipart Content-Type с boundary
+      body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
     });
   } catch {
     throw new ApiRequestError(0, 'network', 'Network error');

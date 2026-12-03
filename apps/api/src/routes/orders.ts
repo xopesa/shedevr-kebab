@@ -14,7 +14,7 @@ import type { AppEnv } from '../env';
 import { notFound } from '../lib/errors';
 import { validate } from '../lib/validate';
 import { getAuth, requireAuth } from '../middleware/auth';
-import { createOrder, loadOrderDto } from '../services/orders';
+import { createOrder, loadOrderDto, loadOrderDtos } from '../services/orders';
 import { notifyCustomerOrderCreated } from '../bot/notify';
 
 const route = new Hono<AppEnv>();
@@ -82,7 +82,7 @@ route.get('/my', async (c) => {
     orderBy: desc(orders.createdAt),
     limit: 30,
   });
-  return c.json(await Promise.all(rows.map((o) => loadOrderDto(db, o))));
+  return c.json(await loadOrderDtos(db, rows));
 });
 
 route.get('/:publicId', validate('param', z.object({ publicId: z.string().min(8).max(32) })), async (c) => {

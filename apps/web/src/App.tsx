@@ -66,7 +66,7 @@ function Shell() {
       <Route
         path="/admin/*"
         element={
-          <RequireStaff roles={['admin']}>
+          <RequireStaff roles={['admin', 'operator']}>
             <AdminLayout />
           </RequireStaff>
         }

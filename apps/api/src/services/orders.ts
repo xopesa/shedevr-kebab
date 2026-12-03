@@ -10,6 +10,7 @@ import {
   type LocalizedText,
   type OrderDto,
   type OrderSource,
+  type SettingsMap,
 } from '@shedevr/shared';
 import type { Db } from '../db/client';
 import {
@@ -30,7 +31,7 @@ import { ApiError, badRequest } from '../lib/errors';
 import { distanceMeters, isOpenAt, tashkentNow } from '../lib/time';
 import { getMainLocation, getSettings } from './menu';
 
-type OrderRow = typeof orders.$inferSelect;
+export type OrderRow = typeof orders.$inferSelect;
 
 function newPublicId(): string {
   // 16 символов base32 без похожих букв — ~80 бит, не угадать
@@ -285,19 +286,16 @@ export async function createOrder(
   return order!;
 }
 
-export async function loadOrderDto(db: Db, order: OrderRow): Promise<OrderDto> {
-  const [items, cfg, loc] = await Promise.all([
-    db.query.orderItems.findMany({
-      where: eq(orderItems.orderId, order.id),
-      with: { modifiers: true },
-      orderBy: asc(orderItems.id),
-    }),
-    getSettings(db, ['payment.card']),
-    getMainLocation(db),
-  ]);
+type ItemWithMods = typeof orderItems.$inferSelect & { modifiers: (typeof orderItemModifiers.$inferSelect)[] };
+
+function toOrderDto(
+  order: OrderRow,
+  items: ItemWithMods[],
+  card: SettingsMap['payment.card'] | null,
+  storePhone: string | null,
+): OrderDto {
   const sec = (d: Date | null) => (d ? Math.floor(d.getTime() / 1000) : null);
   const showCard = order.paymentMethod === 'card_transfer' && order.paymentStatus === 'unpaid' && order.status !== 'cancelled';
-
   return {
     publicId: order.publicId,
     dailyNumber: order.dailyNumber,
@@ -336,7 +334,30 @@ export async function loadOrderDto(db: Db, order: OrderRow): Promise<OrderDto> {
     deliveringAt: sec(order.deliveringAt),
     completedAt: sec(order.completedAt),
     cancelledAt: sec(order.cancelledAt),
-    card: showCard ? (cfg['payment.card'] ?? null) : null,
-    storePhone: loc.phone,
+    card: showCard ? card : null,
+    storePhone,
   };
+}
+
+/** Несколько заказов за 3 запроса (позиции всех заказов — одним запросом). */
+export async function loadOrderDtos(db: Db, list: OrderRow[]): Promise<OrderDto[]> {
+  if (!list.length) return [];
+  const [items, cfg, loc] = await Promise.all([
+    db.query.orderItems.findMany({
+      where: inArray(
+        orderItems.orderId,
+        list.map((o) => o.id),
+      ),
+      with: { modifiers: true },
+      orderBy: asc(orderItems.id),
+    }),
+    getSettings(db, ['payment.card']),
+    getMainLocation(db),
+  ]);
+  const byOrder = Map.groupBy(items, (i) => i.orderId);
+  return list.map((o) => toOrderDto(o, byOrder.get(o.id) ?? [], cfg['payment.card'] ?? null, loc.phone));
+}
+
+export async function loadOrderDto(db: Db, order: OrderRow): Promise<OrderDto> {
+  return (await loadOrderDtos(db, [order]))[0]!;
 }

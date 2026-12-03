@@ -4,3 +4,4 @@ export * from './money';
 export * from './auth';
 export * from './staff';
 export * from './menu';
+export * from './admin';
